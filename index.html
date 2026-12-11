@@ -84,11 +84,36 @@ document.getElementById("result").textContent=
 name ? "School search for: "+name+". School listings will be available soon." : "Please enter a school name.";
 }
 </script>
+<section id="school-registration">
+<h2>Register Your School</h2>
+
+<form id="registerForm">
+<input id="schoolName" placeholder="School Name" required>
+<br><br>
+
+<input id="schoolEmail" type="email" placeholder="School Email" required>
+<br><br>
+
+<input id="schoolPassword" type="password" placeholder="Create Password" required>
+<br><br>
+
+<input id="schoolDistrict" placeholder="District" required>
+<br><br>
+
+<input id="schoolPhone" placeholder="Phone Number">
+<br><br>
+
+<button type="submit">Register School</button>
+</form>
+
+<p id="registerMessage"></p>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://ahztgssudstouoeoojqq.supabase.co";
-const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "YOUR_ACTUAL_PUBLISHABLE_KEY";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -96,13 +121,63 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Uganda Schools Hub connected to Supabase!");
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("registerMessage");
+  message.textContent = "Registering your school...";
+
+  const schoolName = document.getElementById("schoolName").value.trim();
+  const email = document.getElementById("schoolEmail").value.trim();
+  const password = document.getElementById("schoolPassword").value;
+  const district = document.getElementById("schoolDistrict").value.trim();
+  const phone = document.getElementById("schoolPhone").value.trim();
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  if (!data.user) {
+    message.textContent = "Please check your email to continue registration.";
+    return;
+  }
+
+  if (!data.session) {
+    message.textContent = "Check your email to confirm your account before registering your school.";
+    return;
+  }
+
+  const { error: schoolError } = await supabaseClient
+    .from("schools")
+    .insert({
+      school_name: schoolName,
+      email: email,
+      district: district,
+      phone: phone,
+      owner_id: data.user.id
+    });
+
+  if (schoolError) {
+    message.textContent = "Account created, but school profile could not be saved: " + schoolError.message;
+    return;
+  }
+
+  message.textContent = "Your school has been registered successfully!";
+  document.getElementById("registerForm").reset();
+});
+
 </script>
 
 </body>
 </html>
 
 
-</body>
-</html>
+
 
 

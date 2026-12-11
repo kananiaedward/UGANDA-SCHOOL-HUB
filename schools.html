@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Schools | Uganda Schools Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">UGANDA <span>SCHOOLS HUB</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="register.html">Register School</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <h1 class="section-title">Find Schools in Uganda</h1>
+
+    <input
+      id="search"
+      type="search"
+      placeholder="Search school name or district"
+    >
+
+    <select id="level-filter">
+      <option value="">All school levels</option>
+      <option value="Primary">Primary</option>
+      <option value="Secondary">Secondary</option>
+      <option value="Both">Both</option>
+    </select>
+
+    <div id="school-list" class="grid">
+      Loading schools...
+    </div>
+  </section>
+</main>
+
+<footer>
+  Uganda Schools Hub | Connecting Education Across Uganda
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+
+<script>
+let schools = [];
+
+const list = document.getElementById("school-list");
+
+function displaySchools() {
+  const search = document.getElementById("search")
+    .value.toLowerCase().trim();
+
+  const level = document.getElementById("level-filter").value;
+
+  const filtered = schools.filter(school => {
+    const matchesSearch =
+      school.school_name.toLowerCase().includes(search) ||
+      school.district.toLowerCase().includes(search);
+
+    const matchesLevel =
+      !level || school.school_level === level;
+
+    return matchesSearch && matchesLevel;
+  });
+
+  list.replaceChildren();
+
+  if (filtered.length === 0) {
+    list.textContent = "No approved schools found.";
+    return;
+  }
+
+  filtered.forEach(school => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = school.school_name;
+
+    const district = document.createElement("p");
+    district.textContent = "District: " + school.district;
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + (school.location || "Not provided");
+
+    const levelText = document.createElement("p");
+    levelText.textContent = "Level: " + school.school_level;
+
+    const phone = document.createElement("p");
+    phone.textContent = "Contact: " + (school.contact_phone || "Not provided");
+
+    card.append(title, district, location, levelText, phone);
+    list.appendChild(card);
+  });
+}
+
+async function loadSchools() {
+  const { data, error } = await supabaseClient
+    .from("schools")
+    .select("school_name,district,location,school_level,contact_phone")
+    .eq("status", "approved")
+    .order("school_name");
+
+  if (error) {
+    list.textContent = "Unable to load schools: " + error.message;
+    return;
+  }
+
+  schools = data || [];
+  displaySchools();
+}
+
+document.getElementById("search")
+  .addEventListener("input", displaySchools);
+
+document.getElementById("level-filter")
+  .addEventListener("change", displaySchools);
+
+loadSchools();
+</script>
+
+</body>
+</html>

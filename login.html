@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Uganda Schools Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">UGANDA <span>SCHOOLS HUB</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="schools.html">Find Schools</a>
+    <a href="register.html">Register</a>
+  </nav>
+</header>
+
+<main class="form-container">
+  <h1>Welcome Back</h1>
+  <p>Login to your Uganda Schools Hub account.</p>
+
+  <div id="message" class="message"></div>
+
+  <form id="login-form" class="form-card">
+    <label>Email address</label>
+    <input id="email" type="email" required>
+
+    <label>Password</label>
+    <input id="password" type="password" required>
+
+    <button class="button" type="submit">Login</button>
+  </form>
+
+  <p>Don't have an account?
+    <a href="register.html">Register your school</a>
+  </p>
+</main>
+
+<footer>
+  Uganda Schools Hub
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+
+<script>
+document.getElementById("login-form")
+.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const message = document.getElementById("message");
+  message.textContent = "Logging in...";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  window.location.href = "register.html?complete=1";
+});
+</script>
+
+</body>
+</html>

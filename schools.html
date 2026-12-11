@@ -53,6 +53,7 @@ const PAGE_SIZE = 20;
 
 let currentPage = 0;
 let searchTimer;
+let requestNumber = 0;
 
 const list = document.getElementById("school-list");
 const searchInput = document.getElementById("search");
@@ -66,10 +67,16 @@ loadMoreButton.style.padding = "12px 24px";
 list.after(loadMoreButton);
 
 async function loadSchools(reset = true) {
+
+  const thisRequest = ++requestNumber;
+
   if (reset) {
     currentPage = 0;
     list.textContent = "Loading schools...";
     loadMoreButton.style.display = "none";
+  } else {
+    loadMoreButton.disabled = true;
+    loadMoreButton.textContent = "Loading...";
   }
 
   const search = searchInput.value.trim();
@@ -81,15 +88,18 @@ async function loadSchools(reset = true) {
   let query = supabaseClient
     .from("schools")
     .select("school_name,district,location,school_level,contact_phone")
-    .eq("status", "approved")
+    .eq("status", "active")
     .order("school_name")
     .range(from, to);
 
   if (search) {
     const safeSearch = search.replace(/[,%()]/g, "");
-    query = query.or(
-      `school_name.ilike.%${safeSearch}%,district.ilike.%${safeSearch}%`
-    );
+
+    if (safeSearch) {
+      query = query.or(
+        `school_name.ilike.%${safeSearch}%,district.ilike.%${safeSearch}%`
+      );
+    }
   }
 
   if (level) {
@@ -98,9 +108,12 @@ async function loadSchools(reset = true) {
 
   const { data, error } = await query;
 
+  if (thisRequest !== requestNumber) return;
+
   if (error) {
     list.textContent = "Unable to load schools: " + error.message;
     loadMoreButton.style.display = "none";
+    loadMoreButton.disabled = false;
     return;
   }
 
@@ -111,6 +124,7 @@ async function loadSchools(reset = true) {
   const results = data || [];
 
   results.forEach(school => {
+
     const card = document.createElement("div");
     card.className = "card";
 
@@ -118,32 +132,42 @@ async function loadSchools(reset = true) {
     title.textContent = school.school_name || "Unnamed School";
 
     const district = document.createElement("p");
-    district.textContent = "District: " + (school.district || "Not provided");
+    district.textContent =
+      "District: " + (school.district || "Not provided");
 
     const location = document.createElement("p");
-    location.textContent = "Location: " + (school.location || "Not provided");
+    location.textContent =
+      "Location: " + (school.location || "Not provided");
 
     const levelText = document.createElement("p");
-    levelText.textContent = "Level: " + (school.school_level || "Not provided");
+    levelText.textContent =
+      "Level: " + (school.school_level || "Not provided");
 
     const phone = document.createElement("p");
-    phone.textContent = "Contact: " + (school.contact_phone || "Not provided");
+    phone.textContent =
+      "Contact: " + (school.contact_phone || "Not provided");
 
     card.append(title, district, location, levelText, phone);
     list.appendChild(card);
   });
 
   if (reset && results.length === 0) {
-    list.textContent = "No approved schools found.";
+    list.textContent = "No active schools found.";
   }
 
   loadMoreButton.style.display =
     results.length === PAGE_SIZE ? "block" : "none";
+
+  loadMoreButton.disabled = false;
+  loadMoreButton.textContent = "Load More Schools";
 }
 
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => loadSchools(true), 350);
+
+  searchTimer = setTimeout(() => {
+    loadSchools(true);
+  }, 350);
 });
 
 levelFilter.addEventListener("change", () => {
@@ -154,6 +178,13 @@ loadMoreButton.addEventListener("click", () => {
   currentPage++;
   loadSchools(false);
 });
+
+loadSchools();
+</script>
+
+</body>
+</html>
+
 
 loadSchools();
 </script>

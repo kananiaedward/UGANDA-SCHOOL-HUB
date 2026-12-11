@@ -3,7 +3,157 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=devi```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Schools | Uganda Schools Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">UGANDA <span>SCHOOLS HUB</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="register.html">Register School</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <h1 class="section-title">Find Schools in Uganda</h1>
+
+    <input
+      id="search"
+      type="search"
+      placeholder="Search school name or district"
+    >
+
+    <select id="level-filter">
+      <option value="">All school levels</option>
+      <option value="Primary">Primary</option>
+      <option value="Secondary">Secondary</option>
+      <option value="Both">Both</option>
+    </select>
+
+    <div id="school-list" class="grid">
+      Loading schools...
+    </div>
+  </section>
+</main>
+
+<footer>
+  Uganda Schools Hub | Connecting Education Across Uganda
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+
+<script>
+const PAGE_SIZE = 20;
+
+let currentPage = 0;
+let searchTimer;
+let requestNumber = 0;
+
+const list = document.getElementById("school-list");
+const searchInput = document.getElementById("search");
+const levelFilter = document.getElementById("level-filter");
+
+// Read search from homepage URL
+const urlParams = new URLSearchParams(window.location.search);
+searchInput.value = urlParams.get("search") || "";
+
+const loadMoreButton = document.createElement("button");
+loadMoreButton.textContent = "Load More Schools";
+loadMoreButton.style.display = "none";
+loadMoreButton.style.margin = "20px auto";
+loadMoreButton.style.padding = "12px 24px";
+list.after(loadMoreButton);
+
+async function loadSchools(reset = true) {
+
+  const thisRequest = ++requestNumber;
+
+  if (reset) {
+    currentPage = 0;
+    list.textContent = "Loading schools...";
+    loadMoreButton.style.display = "none";
+  } else {
+    loadMoreButton.disabled = true;
+    loadMoreButton.textContent = "Loading...";
+  }
+
+  const search = searchInput.value.trim();
+  const level = levelFilter.value;
+
+  const from = currentPage * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  let query = supabaseClient
+    .from("schools")
+    .select("school_name,district,location,school_level,contact_phone")
+    .eq("approval_status", "approved")
+    .eq("status", "active")
+    .order("school_name")
+    .range(from, to);
+
+  if (search) {
+    const safeSearch = search.replace(/[,%()]/g, "");
+
+    if (safeSearch) {
+      query = query.or(
+        `school_name.ilike.%${safeSearch}%,district.ilike.%${safeSearch}%`
+      );
+    }
+  }
+
+  if (level) {
+    query = query.eq("school_level", level);
+  }
+
+  const { data, error } = await query;
+
+  if (thisRequest !== requestNumber) return;
+
+  if (error) {
+    list.textContent = "Unable to load schools: " + error.message;
+    loadMoreButton.style.display = "none";
+    loadMoreButton.disabled = false;
+    return;
+  }
+
+  if (reset) {
+    list.replaceChildren();
+  }
+
+  const results = data || [];
+
+  results.forEach(school => {
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = school.school_name || "Unnamed School";
+
+    const district = document.createElement("p");
+    district.textContent =
+      "District: " + (school.district || "Not provided");
+
+    const location = document.createElement("p");
+    location.textContent =
+      "Location: " + (school.location || "Not provided");
+
+    const levelText = document.createElement("p");
+    levelText.textContent =
+      "Level: " + (school.school_level || "Not provided");
+
+    const phone = documentce-width, initial-scale=1.0">
   <title>Find Schools | Uganda Schools Hub</title>
   <link rel="stylesheet" href="css/style.css">
 </head>

@@ -78,9 +78,11 @@ nav a:hover {
   background: var(--gold);
   color: var(--navy);
   padding: 12px 24px;
+  border: none;
   border-radius: 6px;
   text-decoration: none;
   font-weight: bold;
+  cursor: pointer;
 }
 
 section {
@@ -99,7 +101,7 @@ section {
   gap: 22px;
 }
 
-.card {
+.card, .form-card {
   background: white;
   padding: 25px;
   border-radius: 10px;
@@ -111,6 +113,58 @@ section {
   margin-bottom: 10px;
 }
 
+.form-container {
+  max-width: 650px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.form-container h1 {
+  color: var(--navy);
+}
+
+.form-card {
+  margin: 25px 0;
+}
+
+.form-card h2,
+.form-card h3 {
+  color: var(--navy);
+  margin: 15px 0;
+}
+
+.form-card label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.form-card input,
+.form-card select,
+#search,
+#level-filter {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0 12px;
+  border: 1px solid #ccd5e0;
+  border-radius: 6px;
+  background: white;
+  font-size: 15px;
+}
+
+.form-card button {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.message {
+  margin: 15px 0;
+  color: var(--blue);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
 footer {
   background: var(--navy);
   color: white;
@@ -118,11 +172,20 @@ footer {
   text-align: center;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 @media (max-width: 600px) {
   header {
     flex-direction: column;
   }
+
   nav {
     justify-content: center;
+  }
+
+  .hero {
+    padding: 55px 6%;
   }
 }

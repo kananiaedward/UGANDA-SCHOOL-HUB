@@ -4,7 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="description" content="Uganda Schools Hub connects schools, parents, students and teachers across Uganda.">
+
   <title>Uganda Schools Hub | Connecting Education</title>
 
   <link rel="stylesheet" href="css/style.css">
@@ -12,6 +14,182 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js" defer></script>
   <script src="js/app.js" defer></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fc;
+      color: #172b4d;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #082b59;
+      color: white;
+      padding: 18px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .logo span {
+      color: #ffc94a;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      color: #ffc94a;
+    }
+
+    .hero {
+      padding: 95px 7%;
+      text-align: center;
+      background: linear-gradient(135deg, #082b59, #1266b0);
+      color: white;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      max-width: 700px;
+      margin: 0 auto 25px;
+      font-size: 18px;
+    }
+
+    .button {
+      display: inline-block;
+      background: #ffc94a;
+      color: #082b59;
+      padding: 13px 25px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+
+    .button:hover {
+      background: white;
+    }
+
+    section {
+      padding: 60px 7%;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 30px;
+      color: #082b59;
+    }
+
+    .search-area {
+      text-align: center;
+      background: white;
+    }
+
+    #school-search {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #search-input {
+      width: 100%;
+      max-width: 500px;
+      padding: 14px;
+      border: 1px solid #ccd5e1;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+
+    .card h3 {
+      color: #1266b0;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: #58677d;
+    }
+
+    .card-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .call-to-action {
+      text-align: center;
+      background: #e7f0fb;
+    }
+
+    footer {
+      background: #061d3c;
+      color: white;
+      text-align: center;
+      padding: 35px 15px;
+    }
+
+    footer p {
+      margin: 5px;
+    }
+
+    @media (max-width: 650px) {
+      header {
+        justify-content: center;
+        text-align: center;
+      }
+
+      nav {
+        justify-content: center;
+      }
+
+      .hero {
+        padding: 65px 6%;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -32,84 +210,95 @@
 
 <main>
 
-<section class="hero">
-  <h1>Welcome to Uganda Schools Hub</h1>
+  <section class="hero">
+    <h1>Welcome to Uganda Schools Hub</h1>
 
-  <p>
-    Connecting schools, parents, students and teachers.
-    Discover schools and opportunities across Uganda.
-  </p>
+    <p>
+      One platform connecting schools, parents, students
+      and teachers across Uganda.
+      Discover schools, admissions and educational opportunities.
+    </p>
 
-  <a href="register.html" class="button">
-    Register Your School
-  </a>
+    <a href="schools.html" class="button">Explore Schools</a>
 
-  <p style="margin-top:20px;">
-    School registration is free.
-  </p>
-</section>
+    <p style="margin-top:20px;">
+      School registration is FREE.
+    </p>
+  </section>
 
-<section>
-  <h2 class="section-title">Find Your School</h2>
+  <section class="search-area">
+    <h2 class="section-title">Find Your School</h2>
 
-  <form id="school-search">
-    <input
-      id="search-input"
-      type="search"
-      placeholder="Search by school name or district"
-      style="padding:14px;width:100%;max-width:500px;"
-      required
-    >
+    <form id="school-search">
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Enter school name or district"
+        required
+      >
 
-    <button class="button" type="submit">
-      Search Schools
-    </button>
-  </form>
-</section>
+      <button class="button" type="submit">
+        Search Schools
+      </button>
+    </form>
 
-<section id="about">
-  <h2 class="section-title">Explore Uganda Schools Hub</h2>
+    <p style="margin-top:15px;color:#58677d;">
+      Discover schools from different districts of Uganda.
+    </p>
+  </section>
 
-  <div class="grid">
+  <section id="about">
+    <h2 class="section-title">Explore Our Platform</h2>
 
-    <div class="card">
-      <h3>School Directory</h3>
-      <p>Discover schools from different districts across Uganda.</p>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-icon">🏫</div>
+        <h3>School Directory</h3>
+        <p>Discover schools from different districts across Uganda.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🎓</div>
+        <h3>Online Admissions</h3>
+        <p>Find admission opportunities and contact schools.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💼</div>
+        <h3>Education Jobs</h3>
+        <p>Discover teaching and education-related opportunities.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📰</div>
+        <h3>School News</h3>
+        <p>Stay informed about school announcements and updates.</p>
+      </div>
+
     </div>
+  </section>
 
-    <div class="card">
-      <h3>Online Admissions</h3>
-      <p>Find admission opportunities and contact schools.</p>
-    </div>
+  <section class="call-to-action">
+    <h2 class="section-title">Are You a School Owner?</h2>
 
-    <div class="card">
-      <h3>Education Jobs</h3>
-      <p>Discover teaching and education-related opportunities.</p>
-    </div>
+    <p style="margin-bottom:25px;">
+      Join Uganda Schools Hub and introduce your school
+      to parents and students across the country.
+    </p>
 
-    <div class="card">
-      <h3>School News</h3>
-      <p>Read announcements and educational updates.</p>
-    </div>
-
-  </div>
-</section>
-
-<section style="text-align:center;">
-  <h2 class="section-title">Are You a School Owner?</h2>
-  <p>Join Uganda Schools Hub and introduce your school to the country.</p>
-  <br>
-  <a href="register.html" class="button">
-    Register Your School Free
-  </a>
-</section>
+    <a href="register.html" class="button">
+      Register Your School Free
+    </a>
+  </section>
 
 </main>
 
 <footer>
-  <p>UGANDA SCHOOLS HUB</p>
-  <p>Firmly Connecting Education Across Uganda.</p>
-  <p>© <span id="current-year">2026</span> Uganda Schools Hub.</p>
+  <p><strong>UGANDA SCHOOLS HUB</strong></p>
+  <p>Firm Roots, Global Reach.</p>
+  <p>Connecting Education Across Uganda.</p>
+  <p>© 2026 Uganda Schools Hub. All Rights Reserved.</p>
 </footer>
 
 </body>

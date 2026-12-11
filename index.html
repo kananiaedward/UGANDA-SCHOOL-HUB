@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uganda Schools Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172b4d}
+header{background:#082c59;color:white;padding:22px 7%}
+header h1{margin:0}
+nav{margin-top:15px}
+nav a{color:white;text-decoration:none;margin-right:18px}
+.hero{text-align:center;background:#0b5595;color:white;padding:65px 15px}
+.hero h2{font-size:32px}
+.search{padding:12px;width:85%;max-width:450px;border:0;border-radius:6px}
+.btn{padding:12px 22px;background:#f5b82e;color:#102d4f;border:0;border-radius:5px;cursor:pointer;font-weight:bold}
+section{padding:35px 7%;text-align:center}
+.cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.card{background:white;padding:25px;border-radius:10px;min-width:200px;flex:1;max-width:300px;box-shadow:0 2px 10px #ddd}
+footer{background:#082c59;color:white;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>UGANDA SCHOOLS HUB</h1>
+<p>Connecting Schools. Empowering Education.</p>
+<nav>
+<a href="#">Home</a>
+<a href="#schools">Schools</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<div class="hero">
+<h2>Welcome to Uganda Schools Hub</h2>
+<p>Discover schools, connect and access educational information across Uganda.</p>
+<input class="search" id="search" placeholder="Search for a school...">
+<button class="btn" onclick="searchSchool()">Search</button>
+<p id="result"></p>
+</div>
+
+<section id="schools">
+<h2>Explore Our Platform</h2>
+<div class="cards">
+<div class="card">
+<h3>🏫 Schools</h3>
+<p>Discover schools across Uganda.</p>
+</div>
+<div class="card">
+<h3>📚 Education</h3>
+<p>Access educational information and resources.</p>
+</div>
+<div class="card">
+<h3>📢 Announcements</h3>
+<p>Stay updated with school news.</p>
+</div>
+</div>
+</section>
+
+<section id="about">
+<h2>About Uganda Schools Hub</h2>
+<p>A digital platform designed to connect Ugandan schools, students, teachers and parents.</p>
+</section>
+
+<section id="contact">
+<h2>Contact Us</h2>
+<p>Founder: Kanania Edward</p>
+<p>Email: kananiaedward@gmail.com</p>
+</section>
+
+<footer>
+<p>© 2026 Uganda Schools Hub. All rights reserved.</p>
+<p>Building a connected education community in Uganda.</p>
+</footer>
+
+<script>
+function searchSchool(){
+let name=document.getElementById("search").value.trim();
+document.getElementById("result").textContent=
+name ? "School search for: "+name+". School listings will be available soon." : "Please enter a school name.";
+}
+</script>
+
+</body>
+</html>

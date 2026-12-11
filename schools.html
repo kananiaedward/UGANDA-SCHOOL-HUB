@@ -49,49 +49,82 @@
 <script src="js/supabase.js"></script>
 
 <script>
-let schools = [];
+const PAGE_SIZE = 20;
+
+let currentPage = 0;
+let searchTimer;
 
 const list = document.getElementById("school-list");
+const searchInput = document.getElementById("search");
+const levelFilter = document.getElementById("level-filter");
 
-function displaySchools() {
-  const search = document.getElementById("search")
-    .value.toLowerCase().trim();
+const loadMoreButton = document.createElement("button");
+loadMoreButton.textContent = "Load More Schools";
+loadMoreButton.style.display = "none";
+loadMoreButton.style.margin = "20px auto";
+loadMoreButton.style.padding = "12px 24px";
+list.after(loadMoreButton);
 
-  const level = document.getElementById("level-filter").value;
+async function loadSchools(reset = true) {
+  if (reset) {
+    currentPage = 0;
+    list.textContent = "Loading schools...";
+    loadMoreButton.style.display = "none";
+  }
 
-  const filtered = schools.filter(school => {
-    const matchesSearch =
-      school.school_name.toLowerCase().includes(search) ||
-      school.district.toLowerCase().includes(search);
+  const search = searchInput.value.trim();
+  const level = levelFilter.value;
 
-    const matchesLevel =
-      !level || school.school_level === level;
+  const from = currentPage * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
 
-    return matchesSearch && matchesLevel;
-  });
+  let query = supabaseClient
+    .from("schools")
+    .select("school_name,district,location,school_level,contact_phone")
+    .eq("status", "approved")
+    .order("school_name")
+    .range(from, to);
 
-  list.replaceChildren();
+  if (search) {
+    const safeSearch = search.replace(/[,%()]/g, "");
+    query = query.or(
+      `school_name.ilike.%${safeSearch}%,district.ilike.%${safeSearch}%`
+    );
+  }
 
-  if (filtered.length === 0) {
-    list.textContent = "No approved schools found.";
+  if (level) {
+    query = query.eq("school_level", level);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    list.textContent = "Unable to load schools: " + error.message;
+    loadMoreButton.style.display = "none";
     return;
   }
 
-  filtered.forEach(school => {
+  if (reset) {
+    list.replaceChildren();
+  }
+
+  const results = data || [];
+
+  results.forEach(school => {
     const card = document.createElement("div");
     card.className = "card";
 
     const title = document.createElement("h3");
-    title.textContent = school.school_name;
+    title.textContent = school.school_name || "Unnamed School";
 
     const district = document.createElement("p");
-    district.textContent = "District: " + school.district;
+    district.textContent = "District: " + (school.district || "Not provided");
 
     const location = document.createElement("p");
     location.textContent = "Location: " + (school.location || "Not provided");
 
     const levelText = document.createElement("p");
-    levelText.textContent = "Level: " + school.school_level;
+    levelText.textContent = "Level: " + (school.school_level || "Not provided");
 
     const phone = document.createElement("p");
     phone.textContent = "Contact: " + (school.contact_phone || "Not provided");
@@ -99,29 +132,28 @@ function displaySchools() {
     card.append(title, district, location, levelText, phone);
     list.appendChild(card);
   });
-}
 
-async function loadSchools() {
-  const { data, error } = await supabaseClient
-    .from("schools")
-    .select("school_name,district,location,school_level,contact_phone")
-    .eq("status", "approved")
-    .order("school_name");
-
-  if (error) {
-    list.textContent = "Unable to load schools: " + error.message;
-    return;
+  if (reset && results.length === 0) {
+    list.textContent = "No approved schools found.";
   }
 
-  schools = data || [];
-  displaySchools();
+  loadMoreButton.style.display =
+    results.length === PAGE_SIZE ? "block" : "none";
 }
 
-document.getElementById("search")
-  .addEventListener("input", displaySchools);
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadSchools(true), 350);
+});
 
-document.getElementById("level-filter")
-  .addEventListener("change", displaySchools);
+levelFilter.addEventListener("change", () => {
+  loadSchools(true);
+});
+
+loadMoreButton.addEventListener("click", () => {
+  currentPage++;
+  loadSchools(false);
+});
 
 loadSchools();
 </script>

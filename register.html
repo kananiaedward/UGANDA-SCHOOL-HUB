@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
 <header>
   <div class="logo">UGANDA <span>SCHOOLS HUB</span></div>
   <nav>
@@ -21,85 +22,91 @@
   <h1>Register Your School</h1>
   <p>Create an account as a school owner or authorised administrator.</p>
 
-  <div id="message" class="message"></div>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
 
+  <!-- ACCOUNT REGISTRATION -->
   <form id="account-form" class="form-card">
     <h2>Create Your Account</h2>
 
-    <label>School owner's full name</label>
-    <input id="owner-name" required>
+    <label for="owner-name">School owner's full name</label>
+    <input id="owner-name" name="owner_name" type="text" required autocomplete="name">
 
-    <label>Email address</label>
-    <input id="email" type="email" required>
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" required autocomplete="email">
 
-    <label>Password</label>
-    <input id="password" type="password" minlength="8" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
 
     <h3>School information</h3>
 
-    <label>School name</label>
-    <input id="school-name" required>
+    <label for="school-name">School name</label>
+    <input id="school-name" name="school_name" type="text" required>
 
-    <label>District</label>
-    <input id="district" required>
+    <label for="district">District</label>
+    <input id="district" name="district" type="text" required>
 
-    <label>Location / Town</label>
-    <input id="location">
+    <label for="location">Location / Town</label>
+    <input id="location" name="location" type="text">
 
-    <label>School level</label>
-    <select id="school-level" required>
+    <label for="school-level">School level</label>
+    <select id="school-level" name="school_level" required>
       <option value="">Choose level</option>
-      <option>Primary</option>
-      <option>Secondary</option>
-      <option>Both</option>
+      <option value="Primary">Primary</option>
+      <option value="Secondary">Secondary</option>
+      <option value="Both">Both</option>
     </select>
 
-    <label>Ownership</label>
-    <select id="ownership" required>
+    <label for="ownership">Ownership</label>
+    <select id="ownership" name="ownership" required>
       <option value="">Choose ownership</option>
-      <option>Government</option>
-      <option>Private</option>
+      <option value="Government">Government</option>
+      <option value="Private">Private</option>
     </select>
 
-    <label>School phone number</label>
-    <input id="phone" type="tel" required>
+    <label for="phone">School phone number</label>
+    <input id="phone" name="phone" type="tel" required autocomplete="tel">
 
-    <button class="button" type="submit">Create Account</button>
+    <button id="account-submit" class="button" type="submit">
+      Create Account
+    </button>
   </form>
 
+  <!-- SCHOOL REGISTRATION -->
   <form id="school-form" class="form-card" hidden>
     <h2>Complete School Registration</h2>
 
     <p>Your account is ready. Submit your school information for verification.</p>
 
-    <label>School name</label>
-    <input id="final-school-name" required>
+    <label for="final-school-name">School name</label>
+    <input id="final-school-name" name="school_name" type="text" required>
 
-    <label>District</label>
-    <input id="final-district" required>
+    <label for="final-district">District</label>
+    <input id="final-district" name="district" type="text" required>
 
-    <label>Location / Town</label>
-    <input id="final-location">
+    <label for="final-location">Location / Town</label>
+    <input id="final-location" name="location" type="text">
 
-    <label>School level</label>
-    <select id="final-level" required>
+    <label for="final-level">School level</label>
+    <select id="final-level" name="school_level" required>
       <option value="">Choose level</option>
-      <option>Primary</option>
-      <option>Secondary</option>
-      <option>Both</option>
+      <option value="Primary">Primary</option>
+      <option value="Secondary">Secondary</option>
+      <option value="Both">Both</option>
     </select>
 
-    <label>Ownership</label>
-    <select id="final-ownership" required>
+    <label for="final-ownership">Ownership</label>
+    <select id="final-ownership" name="ownership" required>
       <option value="">Choose ownership</option>
-      <option>Government</option>
-      <option>Private</option>
+      <option value="Government">Government</option>
+      <option value="Private">Private</option>
     </select>
 
-    <label>School phone number</label>
-    <input id="final-phone" type="tel" required>
+    <label for="final-phone">School phone number</label>
+    <input id="final-phone" name="phone" type="tel" required>
 
-    <button class="button" type="submit">Submit School</button>
+    <button id="school-submit" class="button" type="submit">
+      Submit School
+    </button>
   </form>
 
   <p>Already registered? <a href="login.html">Login here</a>.</p>
@@ -117,6 +124,9 @@ const accountForm = document.getElementById("account-form");
 const schoolForm = document.getElementById("school-form");
 const message = document.getElementById("message");
 
+const accountButton = document.getElementById("account-submit");
+const schoolButton = document.getElementById("school-submit");
+
 function showMessage(text) {
   message.textContent = text;
 }
@@ -129,117 +139,177 @@ function showSchoolForm(user) {
 
   document.getElementById("final-school-name").value =
     info.school_name || "";
+
   document.getElementById("final-district").value =
     info.district || "";
+
   document.getElementById("final-location").value =
     info.location || "";
+
   document.getElementById("final-level").value =
     info.school_level || "";
+
   document.getElementById("final-ownership").value =
     info.ownership || "";
+
   document.getElementById("final-phone").value =
     info.phone || "";
 }
 
 async function checkSession() {
-  const { data, error } =
-    await supabaseClient.auth.getSession();
+  if (typeof supabaseClient === "undefined") {
+    showMessage("Supabase connection is not configured. Check js/supabase.js.");
+    return;
+  }
 
-  if (!error && data.session) {
-    showSchoolForm(data.session.user);
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    if (data.session) {
+      showSchoolForm(data.session.user);
+      showMessage("Welcome back. Complete your school registration.");
+    }
+  } catch (error) {
+    showMessage("Connection error: " + error.message);
   }
 }
 
+// CREATE ACCOUNT
 accountForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const schoolName = document.getElementById("school-name").value.trim();
-  const district = document.getElementById("district").value.trim();
-  const location = document.getElementById("location").value.trim();
-  const level = document.getElementById("school-level").value;
-  const ownership = document.getElementById("ownership").value;
-  const phone = document.getElementById("phone").value.trim();
-  const ownerName = document.getElementById("owner-name").value.trim();
+  accountButton.disabled = true;
+  accountButton.textContent = "Creating Account...";
 
-  showMessage("Creating your account...");
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        owner_name: ownerName,
-        school_name: schoolName,
-        district,
-        location,
-        school_level: level,
-        ownership,
-        phone
-      }
+    const ownerName = document.getElementById("owner-name").value.trim();
+    const schoolName = document.getElementById("school-name").value.trim();
+    const district = document.getElementById("district").value.trim();
+    const location = document.getElementById("location").value.trim();
+    const level = document.getElementById("school-level").value;
+    const ownership = document.getElementById("ownership").value;
+    const phone = document.getElementById("phone").value.trim();
+
+    showMessage("Creating your account...");
+
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            owner_name: ownerName,
+            school_name: schoolName,
+            district: district,
+            location: location,
+            school_level: level,
+            ownership: ownership,
+            phone: phone
+          }
+        }
+      });
+
+    if (error) {
+      showMessage("Account error: " + error.message);
+      return;
     }
-  });
 
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
+    if (data.session) {
+      showSchoolForm(data.user);
 
-  if (data.session) {
-    showSchoolForm(data.user);
-    showMessage("Account created. Complete your school registration.");
-  } else {
-    showMessage(
-      "Account created. Check your email to confirm your account. Then log in to complete your school registration."
-    );
+      showMessage(
+        "Account created successfully. Complete your school registration."
+      );
+    } else {
+      showMessage(
+        "Account created! Check your email to confirm your account. Then log in to complete school registration."
+      );
+    }
+
+  } catch (error) {
+    showMessage("Error: " + error.message);
+  } finally {
+    accountButton.disabled = false;
+    accountButton.textContent = "Create Account";
   }
 });
 
+// SUBMIT SCHOOL
 schoolForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.getSession();
+  schoolButton.disabled = true;
+  schoolButton.textContent = "Submitting...";
 
-  if (sessionError || !sessionData.session) {
-    showMessage("Please log in before submitting your school.");
-    return;
-  }
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
 
-  const user = sessionData.session.user;
+    if (sessionError || !sessionData.session) {
+      showMessage("Please log in before submitting your school.");
+      return;
+    }
 
-  const school = {
-    owner_id: user.id,
-    school_name: document.getElementById("final-school-name").value.trim(),
-    district: document.getElementById("final-district").value.trim(),
-    location: document.getElementById("final-location").value.trim(),
-    school_level: document.getElementById("final-level").value,
-    ownership: document.getElementById("final-ownership").value,
-    contact_phone: document.getElementById("final-phone").value.trim(),
-    contact_email: user.email,
-    status: "pending"
-  };
+    const user = sessionData.session.user;
 
-  showMessage("Submitting school registration...");
+    const school = {
+      owner_id: user.id,
 
-  const { error } = await supabaseClient
-    .from("schools")
-    .insert([school]);
+      school_name: document.getElementById("final-school-name").value.trim(),
 
-  if (error) {
+      district: document.getElementById("final-district").value.trim(),
+
+      location: document.getElementById("final-location").value.trim(),
+
+      school_level: document.getElementById("final-level").value,
+
+      ownership: document.getElementById("final-ownership").value,
+
+      contact_phone: document.getElementById("final-phone").value.trim(),
+
+      contact_email: user.email,
+
+      approval_status: "pending",
+
+      status: "pending"
+    };
+
+    showMessage("Submitting school registration...");
+
+    const { error } = await supabaseClient
+      .from("schools")
+      .insert([school]);
+
+    if (error) {
+      showMessage("Registration error: " + error.message);
+      return;
+    }
+
+    showMessage(
+      "SUCCESS! Your school has been registered and is waiting for administrator approval."
+    );
+
+    schoolForm.reset();
+
+  } catch (error) {
     showMessage("Registration error: " + error.message);
-    return;
+  } finally {
+    schoolButton.disabled = false;
+    schoolButton.textContent = "Submit School";
   }
-
-  showMessage(
-    "Your school has been submitted successfully. It is waiting for administrator verification."
-  );
-
-  schoolForm.reset();
 });
 
 checkSession();
 </script>
+
 </body>
 </html>
